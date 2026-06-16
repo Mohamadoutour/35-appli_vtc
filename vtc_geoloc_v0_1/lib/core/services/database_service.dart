@@ -1,0 +1,143 @@
+import 'dart:async';
+import 'package:path/path.dart';
+import 'package:sqflite/sqflite.dart';
+import 'package:path_provider/path_provider.dart';
+import '../models/location_log.dart'; // Import the LocationLog model
+
+class DatabaseService {
+  static final DatabaseService _instance = DatabaseService._internal();
+  factory DatabaseService() => _instance;
+  DatabaseService._internal();
+
+  static Database? _database;
+  static const String _dbName = 'vtc_app.db';
+  static const String _tableName = 'location_logs';
+  static const int _dbVersion = 1;
+
+  /// Returns the singleton database instance, initializing it if necessary.
+  Future<Database> get database async {
+    if (_database != null) return _database!;
+    _database = await _initDatabase();
+    return _database!;
+  }
+
+  /// Initializes the database connection and creates the table if it doesn't exist.
+  Future<Database> _initDatabase() async {
+    final documentsDirectory = await getApplicationDocumentsDirectory();
+    final path = join(documentsDirectory.path, _dbName);
+
+    return await openDatabase(
+      path,
+      version: _dbVersion,
+      onCreate: _onCreate,
+      // onUpgrade: _onUpgrade, // Add if schema changes in the future
+    );
+  }
+
+  /// Called when the database is created for the first time.
+  /// Defines the schema for the location_logs table.
+  Future<void> _onCreate(Database db, int version) async {
+    await db.execute('''
+      CREATE TABLE $_tableName (
+        id INTEGER PRIMARY KEY AUTOINCREMENT,
+        timestamp TEXT NOT NULL,
+        latitude REAL NOT NULL,
+        longitude REAL NOT NULL,
+        address TEXT,
+        mileage REAL NOT NULL,
+        logType TEXT NOT NULL,
+        isSynced INTEGER NOT NULL DEFAULT 0, -- 0 = false, 1 = true
+        sessionId TEXT,
+        tripId TEXT
+      )
+    ''');
+  }
+
+  // --- CRUD Operations ---
+
+  /// Inserts a new LocationLog record into the database.
+  /// Returns the id of the newly inserted row.
+  Future<int> insertLog(LocationLog log) async {
+    final db = await database;
+    // Use toMap() which correctly formats data for SQLite (e.g., bool to int)
+    final map = log.toMap();
+    // Remove 'id' from the map as it's auto-incremented by the database
+    map.remove('id');
+    return await db.insert(
+      _tableName,
+      map,
+      conflictAlgorithm:
+          ConflictAlgorithm.replace, // Or handle conflicts differently
+    );
+  }
+
+  /// Retrieves all LocationLog records that have not yet been synced.
+  /// Returns a list of LocationLog objects.
+  Future<List<LocationLog>> getUnsyncedLogs() async {
+    final db = await database;
+    final List<Map<String, dynamic>> maps = await db.query(
+      _tableName,
+      where: 'isSynced = ?',
+      whereArgs: [0], // 0 represents false
+      orderBy: 'timestamp ASC', // Optional: order by time
+    );
+
+    // Convert the List<Map<String, dynamic>> into a List<LocationLog>.
+    return List.generate(maps.length, (i) {
+      return LocationLog.fromMap(maps[i]);
+    });
+  }
+
+  /// Marks a list of LocationLog records as synced in the database.
+  /// Takes a list of log IDs to update.
+  /// Returns the number of rows affected.
+  Future<int> markLogsAsSynced(List<int> logIds) async {
+    if (logIds.isEmpty) return 0;
+
+    final db = await database;
+    // Create a string of placeholders for the IN clause
+    final placeholders = List.filled(logIds.length, '?').join(',');
+
+    return await db.update(
+      _tableName,
+      {'isSynced': 1}, // Set isSynced to true (1)
+      where: 'id IN ($placeholders)',
+      whereArgs: logIds,
+    );
+  }
+
+  /// (Optional) Retrieves all logs for debugging or display purposes.
+  Future<List<LocationLog>> getAllLogs() async {
+    final db = await database;
+    final List<Map<String, dynamic>> maps = await db.query(
+      _tableName,
+      orderBy: 'timestamp DESC',
+    );
+    return List.generate(maps.length, (i) {
+      return LocationLog.fromMap(maps[i]);
+    });
+  }
+
+  /// (Optional) Deletes a log by its ID.
+  Future<int> deleteLog(int id) async {
+    final db = await database;
+    return await db.delete(
+      _tableName,
+      where: 'id = ?',
+      whereArgs: [id],
+    );
+  }
+
+  /// (Optional) Clears the entire table. Use with caution!
+  Future<int> clearAllLogs() async {
+    final db = await database;
+    return await db.delete(_tableName);
+  }
+
+  /// Closes the database connection.
+  Future<void> close() async {
+    final db = await database;
+    await db.close();
+    _database = null; // Reset the static variable
+  }
+}
