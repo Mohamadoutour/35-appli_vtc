@@ -1,0 +1,58 @@
+<div *ngIf="stats">
+  <mat-card>
+    <mat-card-header>
+      <mat-card-title>Statistiques de kilométrage</mat-card-title>
+    </mat-card-header>
+    <mat-card-content>
+      <p>Kilométrage total du mois : {{ stats.monthly_mileage | number:"1.2-2" }} km</p>
+      <p>Kilométrage total de l\"année : {{ stats.yearly_mileage | number:"1.2-2" }} km</p>
+      <p>Date de début : {{ stats.start_date | date:"shortDate" }}</p>
+    </mat-card-content>
+  </mat-card>
+
+  <mat-card>
+    <mat-card-header>
+      <mat-card-title>Kilométrage par session</mat-card-title>
+    </mat-card-header>
+    <mat-card-content>
+      <mat-list>
+        <mat-list-item *ngFor="let session of stats.session_mileage">
+          Session {{ session.session_id }} (Début: {{ session.start_time | date:"short" }}): {{ session.mileage | number:"1.2-2" }} km
+        </mat-list-item>
+      </mat-list>
+    </mat-card-content>
+  </mat-card>
+
+  <mat-card>
+    <mat-card-header>
+      <mat-card-title>Répartition annuelle du kilométrage</mat-card-title>
+    </mat-card-header>
+    <mat-card-content>
+      <mat-list>
+        <mat-list-item *ngFor="let yearStats of stats.yearly_mileage_breakdown | keyvalue">
+          Année {{ yearStats.key }}: {{ +yearStats.value | number:"1.2-2" }} km
+          <span *ngIf="yearlyMileageCalculationResults[+yearStats.key]">
+            (Coût estimé : {{ yearlyMileageCalculationResults[+yearStats.key].total_final | number:"1.2-2" }} €)
+          </span>
+        </mat-list-item>
+      </mat-list>
+    </mat-card-content>
+  </mat-card>
+
+  <mat-card *ngIf="yearlyMileageCalculationResults[selectedFiscalYear]">
+    <mat-card-header>
+      <mat-card-title>Détail du calcul des frais kilométriques (Année {{ selectedFiscalYear }})</mat-card-title>
+    </mat-card-header>
+    <mat-card-content>
+      <p>Distance : {{ yearlyMileageCalculationResults[selectedFiscalYear].distance | number:"1.2-2" }} km</p>
+      <p>Puissance Fiscale : {{ yearlyMileageCalculationResults[selectedFiscalYear].fiscal_power }} CV</p>
+      <p>Année Fiscale : {{ yearlyMileageCalculationResults[selectedFiscalYear].fiscal_year }}</p>
+      <p>Coefficient appliqué : {{ yearlyMileageCalculationResults[selectedFiscalYear].coefficient_applied | number:"1.3-3" }}</p>
+      <p>Sous-total (Distance x Coefficient) : {{ yearlyMileageCalculationResults[selectedFiscalYear].subtotal | number:"1.2-2" }} €</p>
+      <p *ngIf="yearlyMileageCalculationResults[selectedFiscalYear].is_electric">
+        Majoration électrique (20%) : {{ yearlyMileageCalculationResults[selectedFiscalYear].electric_majoration_amount | number:"1.2-2" }} €
+      </p>
+      <h3>TOTAL : {{ yearlyMileageCalculationResults[selectedFiscalYear].total_final | number:"1.2-2" }} €</h3>
+    </mat-card-content>
+  </mat-card>
+</div>

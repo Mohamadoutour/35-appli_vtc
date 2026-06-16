@@ -1,0 +1,30 @@
+<mat-card>
+  <mat-card-header>
+    <mat-card-title>Paramètres de calcul des frais kilométriques</mat-card-title>
+  </mat-card-header>
+  <mat-card-content>
+    <form class="settings-form">
+      <mat-form-field appearance="fill">
+        <mat-label>Puissance Fiscale (CV)</mat-label>
+        <mat-select [(ngModel)]="fiscalPower" name="fiscalPower">
+          <mat-option *ngFor="let power of fiscalPowerOptions" [value]="power">
+            {{ power }} CV
+          </mat-option>
+        </mat-select>
+      </mat-form-field>
+
+      <mat-checkbox [(ngModel)]="isElectric" name="isElectric">Véhicule Électrique</mat-checkbox>
+
+      <mat-form-field appearance="fill">
+        <mat-label>Année de Référence</mat-label>
+        <mat-select [(ngModel)]="fiscalYear" name="fiscalYear">
+          <mat-option *ngFor="let year of fiscalYearOptions" [value]="year">
+            {{ year }}
+          </mat-option>
+        </mat-select>
+      </mat-form-field>
+
+      <button mat-raised-button color="primary" (click)="saveSettings()">Sauvegarder les paramètres</button>
+    </form>
+  </mat-card-content>
+</mat-card>

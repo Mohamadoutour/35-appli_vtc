@@ -1,0 +1,67 @@
+<button mat-raised-button color="primary" (click)="syncData()">Sync Data</button>
+
+<table mat-table [dataSource]="dataSource" class="mat-elevation-z8">
+
+  <!-- ID Column -->
+  <ng-container matColumnDef="ID">
+    <th mat-header-cell *matHeaderCellDef> ID </th>
+    <td mat-cell *matCellDef="let element"> {{element.ID}} </td>
+  </ng-container>
+
+  <!-- Timestamp Column -->
+  <ng-container matColumnDef="Timestamp">
+    <th mat-header-cell *matHeaderCellDef> Timestamp </th>
+    <td mat-cell *matCellDef="let element"> {{element.Timestamp}} </td>
+  </ng-container>
+
+  <!-- Latitude Column -->
+  <ng-container matColumnDef="Latitude">
+    <th mat-header-cell *matHeaderCellDef> Latitude </th>
+    <td mat-cell *matCellDef="let element"> {{element.Latitude}} </td>
+  </ng-container>
+
+  <!-- Longitude Column -->
+  <ng-container matColumnDef="Longitude">
+    <th mat-header-cell *matHeaderCellDef> Longitude </th>
+    <td mat-cell *matCellDef="let element"> {{element.Longitude}} </td>
+  </ng-container>
+
+  <!-- Adresse Column -->
+  <ng-container matColumnDef="Adresse">
+    <th mat-header-cell *matHeaderCellDef> Adresse </th>
+    <td mat-cell *matCellDef="let element"> {{element.Adresse}} </td>
+  </ng-container>
+
+  <!-- Kilométrage Column -->
+  <ng-container matColumnDef="Kilométrage">
+    <th mat-header-cell *matHeaderCellDef> Kilométrage </th>
+    <td mat-cell *matCellDef="let element"> {{element['Kilométrage']}} </td>
+  </ng-container>
+
+  <!-- Type Log Column -->
+  <ng-container matColumnDef="Type Log">
+    <th mat-header-cell *matHeaderCellDef> Type Log </th>
+    <td mat-cell *matCellDef="let element"> {{element['Type Log']}} </td>
+  </ng-container>
+
+  <!-- Session ID Column -->
+  <ng-container matColumnDef="Session ID">
+    <th mat-header-cell *matHeaderCellDef> Session ID </th>
+    <td mat-cell *matCellDef="let element"> {{element['Session ID']}} </td>
+  </ng-container>
+
+  <!-- Course ID Column -->
+  <ng-container matColumnDef="Course ID">
+    <th mat-header-cell *matHeaderCellDef> Course ID </th>
+    <td mat-cell *matCellDef="let element"> {{element['Course ID']}} </td>
+  </ng-container>
+
+  <!-- Est Synchronisé Column -->
+  <ng-container matColumnDef="Est Synchronisé">
+    <th mat-header-cell *matHeaderCellDef> Est Synchronisé </th>
+    <td mat-cell *matCellDef="let element"> {{element['Est Synchronisé']}} </td>
+  </ng-container>
+
+  <tr mat-header-row *matHeaderRowDef="displayedColumns"></tr>
+  <tr mat-row *matRowDef="let row; columns: displayedColumns;"></tr>
+</table>
