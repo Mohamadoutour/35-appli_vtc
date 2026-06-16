@@ -1,3 +1,0 @@
-0000000000000000000000000000000000000000 5d6936a2fd1b4fb0f53c0e89e7be287c9836fb4d TOURE <mahamadou@Mac-mini-de-TOURE.local> 1759690269 +0200	commit (initial): initial commit
-5d6936a2fd1b4fb0f53c0e89e7be287c9836fb4d 01157044bb221b7c33dd423768d15ff8d753ae7c TOURE <mahamadou@Mac.lan> 1771244819 +0100	commit: feat: Implement yearly mileage breakdown and start date display
-01157044bb221b7c33dd423768d15ff8d753ae7c 5aa04ab448fedb963f248635a8f22aecaf3ae73e TOURE <mahamadou@Mac.lan> 1771247548 +0100	commit: feat: Display annual mileage cost for all years in stats page

@@ -1,2 +1,0 @@
-0000000000000000000000000000000000000000 97dc0c9bbd45266b218d58303ed5e5219093fd3e TOURE <mahamadou@Mac.lan> 1771245353 +0100	commit (initial): feat: Implement yearly mileage breakdown in stats API
-97dc0c9bbd45266b218d58303ed5e5219093fd3e e24932aeb9660471f7ef46d3fef83411c0f767bb TOURE <mahamadou@Mac.lan> 1771247717 +0100	commit: feat: Update backend for multi-year mileage calculation and absolute path for bareme_kilometrique.json
